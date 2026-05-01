@@ -1,40 +1,72 @@
+                                                                                                                                                                                                                updateDisplay();
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Jackpot Points Game</title>
-                <style>
-                        body { font-family: sans-serif; text-align: center; padding: 20px; background-color: #1a1a1a; color: white; }
-                                #slot { font-size: 80px; margin: 20px; padding: 40px; border: 2px solid #444; border-radius: 15px; display: inline-block; background: #222; }
-                                        button { padding: 15px 30px; font-size: 18px; cursor: pointer; background-color: #f39c12; border: none; border-radius: 5px; color: white; width: 100%; max-width: 300px; }
-                                                button:disabled { background-color: #777; }
-                                                        .points-box { font-size: 24px; margin-top: 20px; }
-                                                            </style>
-                                                            </head>
-                                                            <body>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jackpot Points Demo</title>
+    <style>
+        :root { --gold: #ffd700; --bg: #121212; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+        
+        .slot-container { font-size: 100px; padding: 30px; border: 4px solid var(--gold); border-radius: 20px; background: #1e1e1e; margin-bottom: 20px; transition: transform 0.3s; }
+        .spinning { animation: spin 0.5s linear infinite; }
+        
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        button { background: var(--gold); border: none; padding: 15px 40px; font-size: 20px; font-weight: bold; border-radius: 50px; cursor: pointer; transition: 0.2s; }
+        button:active { transform: scale(0.95); }
+        button:disabled { background: #555; cursor: not-allowed; }
+        
+        .stats { font-size: 24px; margin-top: 20px; }
+    </style>
+</head>
+<body>
 
-                                                                <h1>JACKPOT SLOTS</h1>
-                                                                    <div id="slot">🎰</div>
-                                                                        <br>
-                                                                            <button id="spinBtn" onclick="spin()">SPIN (Cost: 10 Pts)</button>
-                                                                                
-                                                                                    <div class="points-box">
-                                                                                            Points: <span id="pts">100</span>
-                                                                                                </div>
+    <h1>CASINO ROYALE</h1>
+    <div id="slot" class="slot-container">🎰</div>
+    
+    <button id="spinBtn" onclick="spin()">SPIN (10 PTS)</button>
+    <button id="bonusBtn" onclick="claimBonus()" style="background:#4CAF50; margin-top:10px;">DAILY BONUS</button>
 
-                                                                                                    <script>
-                                                                                                            let points = 100;
+    <div class="stats">Points: <span id="pts">100</span></div>
 
-                                                                                                                    function spin() {
-                                                                                                                                if (points < 10) {
-                                                                                                                                                alert("Not enough points!");
-                                                                                                                                                                return;
-                                                                                                                                                                            }
+    <script>
+        let points = parseInt(localStorage.getItem('userPoints')) || 100;
+        document.getElementById('pts').innerText = points;
 
-                                                                                                                                                                                        // Deduct points
-                                                                                                                                                                                                    points -= 10;
-                                                                                                                                                                                                                updateDisplay();
+        function updateDisplay() { document.getElementById('pts').innerText = points; localStorage.setItem('userPoints', points); }
+
+        async function spin() {
+            if (points < 10) return alert("Low balance!");
+            points -= 10; updateDisplay();
+            
+            const slot = document.getElementById('slot');
+            const btn = document.getElementById('spinBtn');
+            btn.disabled = true;
+            slot.classList.add('spinning');
+
+            setTimeout(() => {
+                slot.classList.remove('spinning');
+                const symbols = ['🍒', '🍋', '🔔', '💎'];
+                // Jackpot logic: 5% chance for Diamond
+                const result = Math.random() < 0.05 ? '💎' : symbols[Math.floor(Math.random() * 3)];
+                slot.innerText = result;
+                
+                if (result === '💎') { points += 100; alert("JACKPOT! +100 Points"); }
+                updateDisplay();
+                btn.disabled = false;
+            }, 1000);
+        }
+
+        function claimBonus() {
+            const lastClaim = localStorage.getItem('lastClaim');
+            if (lastClaim && (Date.now() - lastClaim < 86400000)) return alert("Bonus already claimed today!");
+            points += 50; localStorage.setItem('lastClaim', Date.now()); updateDisplay(); alert("Bonus claimed!");
+        }
+    </script>
+</body>
+</html>
 
                                                                                                                                                                                                                             // Simulate the spin
                                                                                                                                                                                                                                         const spinBtn = document.getElementById('spinBtn');

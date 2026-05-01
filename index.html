@@ -1,83 +1,65 @@
-                                                                                                                                                                                                                updateDisplay();
-<!DOCTYPE html>
+                                                                                                                                                                                                                                                                                                                        const rand = Math.random();
+   <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jackpot Points Demo</title>
+    <title>3-Reel Slots</title>
     <style>
-        :root { --gold: #ffd700; --bg: #121212; }
-        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
-        
-        .slot-container { font-size: 100px; padding: 30px; border: 4px solid var(--gold); border-radius: 20px; background: #1e1e1e; margin-bottom: 20px; transition: transform 0.3s; }
-        .spinning { animation: spin 0.5s linear infinite; }
-        
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        
-        button { background: var(--gold); border: none; padding: 15px 40px; font-size: 20px; font-weight: bold; border-radius: 50px; cursor: pointer; transition: 0.2s; }
-        button:active { transform: scale(0.95); }
-        button:disabled { background: #555; cursor: not-allowed; }
-        
-        .stats { font-size: 24px; margin-top: 20px; }
+        body { background: #121212; color: white; text-align: center; font-family: sans-serif; }
+        .machine { display: flex; justify-content: center; gap: 10px; margin: 40px 0; }
+        .reel { font-size: 60px; padding: 20px; border: 3px solid #ffd700; border-radius: 10px; background: #222; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; }
+        .spinning { animation: spin 0.2s linear infinite; }
+        @keyframes spin { 0% { transform: translateY(0); } 100% { transform: translateY(-20px); } }
+        button { padding: 15px 30px; font-size: 18px; cursor: pointer; background: #ffd700; border: none; border-radius: 5px; }
     </style>
 </head>
 <body>
 
     <h1>CASINO ROYALE</h1>
-    <div id="slot" class="slot-container">🎰</div>
+    <div class="machine">
+        <div id="reel1" class="reel">🍒</div>
+        <div id="reel2" class="reel">🍒</div>
+        <div id="reel3" class="reel">🍒</div>
+    </div>
     
     <button id="spinBtn" onclick="spin()">SPIN (10 PTS)</button>
-    <button id="bonusBtn" onclick="claimBonus()" style="background:#4CAF50; margin-top:10px;">DAILY BONUS</button>
-
-    <div class="stats">Points: <span id="pts">100</span></div>
+    <h2>Points: <span id="pts">100</span></h2>
 
     <script>
         let points = parseInt(localStorage.getItem('userPoints')) || 100;
         document.getElementById('pts').innerText = points;
-
-        function updateDisplay() { document.getElementById('pts').innerText = points; localStorage.setItem('userPoints', points); }
+        const symbols = ['🍒', '🍋', '🔔', '💎', '⭐'];
 
         async function spin() {
             if (points < 10) return alert("Low balance!");
-            points -= 10; updateDisplay();
+            points -= 10;
+            document.getElementById('pts').innerText = points;
             
-            const slot = document.getElementById('slot');
-            const btn = document.getElementById('spinBtn');
-            btn.disabled = true;
-            slot.classList.add('spinning');
+            const reels = [document.getElementById('reel1'), document.getElementById('reel2'), document.getElementById('reel3')];
+            reels.forEach(r => r.classList.add('spinning'));
 
             setTimeout(() => {
-                slot.classList.remove('spinning');
-                const symbols = ['🍒', '🍋', '🔔', '💎'];
-                // Jackpot logic: 5% chance for Diamond
-                const result = Math.random() < 0.05 ? '💎' : symbols[Math.floor(Math.random() * 3)];
-                slot.innerText = result;
-                
-                if (result === '💎') { points += 100; alert("JACKPOT! +100 Points"); }
-                updateDisplay();
-                btn.disabled = false;
-            }, 1000);
-        }
+                const results = reels.map(r => {
+                    r.classList.remove('spinning');
+                    const sym = symbols[Math.floor(Math.random() * symbols.length)];
+                    r.innerText = sym;
+                    return sym;
+                });
 
-        function claimBonus() {
-            const lastClaim = localStorage.getItem('lastClaim');
-            if (lastClaim && (Date.now() - lastClaim < 86400000)) return alert("Bonus already claimed today!");
-            points += 50; localStorage.setItem('lastClaim', Date.now()); updateDisplay(); alert("Bonus claimed!");
+                if (results[0] === results[1] && results[1] === results[2]) {
+                    const win = results[0] === '💎' ? 500 : 100;
+                    points += win;
+                    alert("WINNER! +" + win + " Points");
+                }
+                document.getElementById('pts').innerText = points;
+                localStorage.setItem('userPoints', points);
+            }, 1000);
         }
     </script>
 </body>
 </html>
-
-                                                                                                                                                                                                                            // Simulate the spin
-                                                                                                                                                                                                                                        const spinBtn = document.getElementById('spinBtn');
-                                                                                                                                                                                                                                                    const slot = document.getElementById('slot');
-                                                                                                                                                                                                                                                                spinBtn.disabled = true;
-                                                                                                                                                                                                                                                                            slot.innerText = '🌀'; // Spinning animation effect
-
-                                                                                                                                                                                                                                                                                        setTimeout(() => {
-                                                                                                                                                                                                                                                                                                        // Random result logic
-                                                                                                                                                                                                                                                                                                                        const rand = Math.random();
-                                                                                                                                                                                                                                                                                                                                        let result = '🍒';
+                                                                                                                                                                                                                                                                                                                                     let result = '🍒';
                                                                                                                                                                                                                                                                                                                                                         if (rand < 0.05) { // 5% chance for Jackpot
                                                                                                                                                                                                                                                                                                                                                                             result = '💎';
                                                                                                                                                                                                                                                                                                                                                                                                 points += 100;
